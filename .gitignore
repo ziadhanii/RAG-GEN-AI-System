@@ -1,0 +1,42 @@
+# Build output
+bin/
+obj/
+out/
+publish/
+
+# Visual Studio / VS Code
+.vs/
+.vscode/
+*.user
+*.userosscache
+*.suo
+*.rsuser
+*.sln.docstates
+
+# ASP.NET Core / .NET
+appsettings.*.local.json
+secrets.json
+TestResults/
+CoverageReport/
+*.coverage
+*.coveragexml
+
+# Logs and temporary files
+logs/
+*.log
+*.tmp
+*.temp
+*.cache
+
+# OS files
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# NuGet
+*.nupkg
+*.snupkg
+
+# If local environment files are added later
+.env
+.env.*

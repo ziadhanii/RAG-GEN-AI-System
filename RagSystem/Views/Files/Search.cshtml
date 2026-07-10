@@ -1,0 +1,45 @@
+﻿@model RagSystem.Models.SearchPageVM
+
+<div style="max-width:600px;margin:2rem auto;padding:0 1rem">
+    <h2>Search document</h2>
+
+    <form method="post">
+        @Html.AntiForgeryToken()
+        <div style="display:flex;gap:8px;margin-bottom:1.5rem">
+            <input asp-for="Query" class="form-control"
+                   placeholder="Ask something about your document..." />
+            <button type="submit" class="btn btn-primary">Search</button>
+        </div>
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    </form>
+
+    @if (!string.IsNullOrWhiteSpace(Model?.Answer))
+    {
+        <div style="border:.5px solid #cce5ff;background:#f8fbff;border-radius:8px;padding:1rem;margin-bottom:1rem">
+            <div style="font-size:12px;color:gray;margin-bottom:.4rem">Generated Answer</div>
+            <p style="margin:0;font-weight:500">@Model.Answer</p>
+        </div>
+    }
+
+    @if (Model?.Results is not null && Model.Results.Count > 0)
+    {
+        <h5 style="margin-bottom:1rem">Supporting chunks</h5>
+        @for (var i = 0; i < Model.Results.Count; i++)
+        {
+            var item = Model.Results[i];
+            <div style="border:.5px solid #ddd;border-radius:8px;padding:1rem;margin-bottom:.75rem">
+                <div style="display:flex;justify-content:space-between;margin-bottom:.4rem">
+                    <span style="font-size:12px;color:gray">Match #@(i + 1)</span>
+                    <span style="font-size:12px;font-weight:500;color:gray">
+                        Score: @item.Score.ToString("F2")
+                    </span>
+                </div>
+                <p style="margin:0">@item.Text</p>
+            </div>
+        }
+    }
+    else if (Model?.Results is not null && Model.Results.Count == 0)
+    {
+        <p style="color:gray">No matches found.</p>
+    }
+</div>

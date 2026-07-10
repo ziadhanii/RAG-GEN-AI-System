@@ -1,0 +1,58 @@
+﻿@model UploadFileVM
+
+<div style="max-width:480px;margin:2rem auto;padding:0 1rem">
+    <h2>Upload document</h2>
+
+    @if (TempData["Message"] is string msg)
+    {
+        <div class="alert alert-success">@msg</div>
+    }
+
+    <form method="post" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+
+        <div id="dropZone" onclick="document.getElementById('fileInput').click()"
+             style="border:1.5px dashed #ccc;border-radius:8px;padding:2.5rem 1.5rem;text-align:center;cursor:pointer">
+            <p>Click to browse or drag &amp; drop</p>
+            <p style="font-size:13px;color:gray"><span>.pdf</span> &nbsp; <span>.docx</span></p>
+            <div id="fileName" style="font-size:13px;font-weight:500;margin-top:.5rem"></div>
+        </div>
+
+        <input type="file" id="fileInput" asp-for="File" accept=".pdf,.docx" style="display:none" />
+        <span asp-validation-for="File" class="text-danger"></span>
+
+        <div asp-validation-summary="ModelOnly" class="text-danger mt-2"></div>
+
+        <div style="margin-top:1rem">
+            <label asp-for="FileName">File name (optional)</label>
+            <input asp-for="FileName" class="form-control" placeholder="e.g. my-document" />
+        </div>
+
+        <button type="submit" class="btn btn-primary mt-3 w-100">Upload &amp; process</button>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        const drop  = document.getElementById('dropZone');
+        const input = document.getElementById('fileInput');
+        const label = document.getElementById('fileName');
+        const valid = f => f && (f.name.endsWith('.pdf') || f.name.endsWith('.docx'));
+
+        input.addEventListener('change', () => label.textContent = input.files[0]?.name ?? '');
+
+        drop.addEventListener('dragover',  e => { e.preventDefault(); drop.style.background = '#f5f5f5'; });
+        drop.addEventListener('dragleave', () => drop.style.background = '');
+        drop.addEventListener('drop', e => {
+            e.preventDefault(); drop.style.background = '';
+            const f = e.dataTransfer.files[0];
+            if (valid(f)) {
+                const dt = new DataTransfer(); dt.items.add(f);
+                input.files = dt.files;
+                label.textContent = f.name;
+            } else {
+                alert('Only .pdf or .docx files are allowed.');
+            }
+        });
+    </script>
+}

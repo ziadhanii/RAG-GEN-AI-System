@@ -1,0 +1,46 @@
+@model RagSystem.Models.DataIngestVM
+
+@{
+    ViewData["Title"] = "SQL Ingestion";
+}
+
+<h2>SQL Ingestion</h2>
+<section class="card p-3 mb-3">
+    <h3>Import from SQL Server</h3>
+    <p class="text-muted">Select a table from your configured SQL Server and import rows into the RAG pipeline.</p>
+
+    <form asp-action="Index" asp-controller="DataIngest" method="post">
+        @Html.AntiForgeryToken()
+
+        <div class="mb-3">
+            <label asp-for="SelectedTable" class="form-label">Select a table</label>
+            <select asp-for="SelectedTable" asp-items="Model.Tables" class="form-select">
+                <option value="">-- select a table --</option>
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="ChunkSize" class="form-label">Chunk Size</label>
+            <input asp-for="ChunkSize" type="number" class="form-control" />
+        </div>
+
+        <div class="mb-3">
+            <button type="submit" class="btn btn-primary">Import Data</button>
+        </div>
+    </form>
+
+    @if (!string.IsNullOrWhiteSpace(Model.SuccessMessage))
+    {
+        <div class="alert alert-success mt-3">
+            <div>@Model.SuccessMessage</div>
+            <div>Number of records loaded: @Model.RowsLoaded</div>
+            <div>Number of chunks generated: @Model.ChunksGenerated</div>
+            <div>Number of embeddings stored: @Model.EmbeddingsStored</div>
+        </div>
+    }
+
+    @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+    {
+        <div class="alert alert-danger mt-3">@Model.ErrorMessage</div>
+    }
+</section>
