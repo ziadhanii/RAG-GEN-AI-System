@@ -1,52 +1,34 @@
-# RagSystem
+# RAG System — retrieval-augmented answers over documents and SQL data
 
-RagSystem is an ASP.NET Core MVC application for retrieval-augmented generation workflows. It supports file upload and search, SQL table ingestion, document chunking, vector embedding storage, and answer generation through external AI services.
+An ASP.NET Core MVC app (.NET 10) that turns PDF/DOCX files and SQL Server tables into a searchable vector index, then answers questions with an LLM grounded only in the retrieved chunks.
 
-## Features
+## How it works
 
-- Upload files and process them into searchable chunks
-- Search uploaded content through the application UI
-- Ingest SQL Server tables and generate embeddings for retrieval
-- Store vectors in Pinecone for semantic search
-- Generate answers with Gemini-based response generation
-- Use OpenAI embeddings for document representation
+1. **Ingest** — upload a PDF or DOCX, or pick a SQL Server table to load (`FilesController`, `DataIngestController`).
+2. **Chunk** — text is split into chunks: PDF/DOCX through `DocumentChunckingHelper`, table rows through `SqlIngestionService` with a configurable chunk size, upserted in batches.
+3. **Embed** — each chunk is embedded with Gemini's `gemini-embedding-2` model (768 dimensions).
+4. **Store** — chunks and vectors are upserted into a Pinecone index.
+5. **Ask** — the question is embedded, the top-K matches (similarity ≥ 0.1) come back from Pinecone, and `GeminiAnswerGenerationService` (`gemini-1.5-flash`, temperature 0.2) answers using only that context. If nothing relevant is retrieved, it says it could not find enough information instead of guessing.
 
-## Tech Stack
+## Tech stack
 
-- .NET 10 / ASP.NET Core MVC
-- SQL Server
-- Pinecone
-- OpenAI embeddings
-- Gemini
-- Entity Framework Core
-
-## Prerequisites
-
-- .NET 10 SDK
-- SQL Server instance
-- Pinecone account and index
-- OpenAI API key
-- Gemini API key
+- .NET 10 / ASP.NET Core MVC with Razor views
+- SQL Server (`Microsoft.Data.SqlClient`) for table ingestion
+- Pinecone for vector storage and similarity search
+- Gemini for embeddings and answer generation
 
 ## Configuration
 
-The app reads settings from `appsettings.json` and `appsettings.Development.json`.
+`appsettings.json` needs:
 
-Before sharing or committing changes, move sensitive values such as API keys and connection strings to user secrets or environment variables.
-
-Key configuration sections include:
-
-- `ConnectionStrings:DefaultConnection`
-- `SqlServer:ConnectionString`
-- `Pinecone:ApiKey`
-- `Pinecone:IndexName`
-- `OpenAI:ApiKey`
-- `OpenAI:EmbeddingModel`
+- `ConnectionStrings:DefaultConnection` — SQL Server
+- `SqlServer:ConnectionString` and optional `SqlServer:Query`
+- `Pinecone:ApiKey`, `Pinecone:IndexName`
 - `Gemini:ApiKey`
 
-## Run Locally
+Keep keys out of source control — use user secrets or environment variables.
 
-From the solution root:
+## Run locally
 
 ```bash
 dotnet restore
@@ -54,16 +36,3 @@ dotnet run --project RagSystem/RagSystem.csproj
 ```
 
 Then open the local URL shown in the terminal.
-
-## Project Structure
-
-- `Controllers/` MVC controllers for home, files, and data ingestion
-- `Models/` view models used by the UI
-- `Services/` file upload, embedding, search, ingestion, and AI integrations
-- `Views/` Razor views for the web UI
-- `wwwroot/` static assets
-
-## Notes
-
-- The repository should not track build outputs, IDE state, or local environment files.
-- If you add new secrets locally, keep them out of source control.
